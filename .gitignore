@@ -20,6 +20,11 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+*.hex
+*.elf
+*.eep
+*.obj
+*.exe
 
 # 备份和原始报销资料留在本机
 backups/

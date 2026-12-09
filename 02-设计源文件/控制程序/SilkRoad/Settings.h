@@ -6,7 +6,7 @@ namespace cfg {
 constexpr float wheelDiameter = 65.0f, track = 130.0f;
 constexpr uint8_t slots = 20;
 constexpr float mmPerEdge = 3.141593f * wheelDiameter / (2 * slots); // CHANGE interrupts
-constexpr float bodyWidth = 157, sensorOffset = 35, sensorAngleDeg = 0;
+constexpr float bodyWidth = 157, sensorOffset = 35, sensorAngleDeg = 16.0f;
 constexpr float noseAheadOfLine = 10, brakeTravel = 12, finishNoseOver = 45;
 constexpr float axleToLine = 84;
 constexpr int cruise = 185, corner = 105, crawl = 78, bypass = 100;

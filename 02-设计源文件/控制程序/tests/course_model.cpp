@@ -53,9 +53,11 @@ bool run(const Obstacle *objects,int count,double finish,bool curved,const char 
     s.now=k*10;
     s.line=track(p,finish,curved);
     s.left=s.right=2000;
+    constexpr double sensorAngle=cfg::sensorAngleDeg*3.141592654/180;
+    const double leftHeading=p.h-sensorAngle, rightHeading=p.h+sensorAngle;
     for (int n=0;n<count;++n) {
-      s.left=std::min(s.left,(uint16_t)rayHit(local(p,-35,72),sin(p.h),cos(p.h),objects[n]));
-      s.right=std::min(s.right,(uint16_t)rayHit(local(p,35,72),sin(p.h),cos(p.h),objects[n]));
+      s.left=std::min(s.left,(uint16_t)rayHit(local(p,-cfg::sensorOffset,72),sin(leftHeading),cos(leftHeading),objects[n]));
+      s.right=std::min(s.right,(uint16_t)rayHit(local(p,cfg::sensorOffset,72),sin(rightHeading),cos(rightHeading),objects[n]));
     }
     Wheels m=car.step(s);
     double ds=(m.left+m.right)*0.005;
@@ -75,6 +77,18 @@ bool run(const Obstacle *objects,int count,double finish,bool curved,const char 
   }
   return false;
 }
+bool lateralSweep() {
+  bool ok=true;
+  for (int gap : {0, 20, 35, 50, 70, 75, 78, 90}) {
+    for(int side=0;side<2;++side) {
+      Obstacle b={side==0 ? -60.0-gap : double(gap),760,60,60};
+      char label[64];
+      snprintf(label,sizeof(label),"small target %s inner-edge gap=%d",side==0?"left":"right",gap);
+      ok=run(&b,1,1750,false,label) && ok;
+    }
+  }
+  return ok;
+}
 int main() {
   bool ok=true;
   const int dims[][2]={{100,150},{60,60},{70,120},{100,110}};
@@ -84,14 +98,17 @@ int main() {
     snprintf(label,sizeof(label),"%dx%d %s",pair[0],pair[1],side==0?"left":"right");
     ok=run(&b,1,1750,false,label) && ok;
   }
-  for(int mirror=0;mirror<2;++mirror) {
+  for(int mask=0;mask<16;++mask) {
     Obstacle objects[4];
     for(int i=0;i<4;++i) {
       double y=780+1390*i;
-      double x=lineX(y,true)-((i+mirror)%2 ? 0 : dims[i][0]);
+      double x=lineX(y,true)-(mask & (1 << i) ? 0 : dims[i][0]);
       objects[i]={x,y,double(dims[i][0]),double(dims[i][1])};
     }
-    ok=run(objects,4,6200,true,mirror?"curve R-L-R-L":"curve L-R-L-R") && ok;
+    char label[]="curve LLLL";
+    for (int i=0;i<4;++i) if (mask & (1 << i)) label[6+i]='R';
+    ok=run(objects,4,6200,true,label) && ok;
   }
+  ok=lateralSweep() && ok;
   return ok?0:1;
 }
